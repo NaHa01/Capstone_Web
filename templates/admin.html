@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>관리자 페이지 - 분실물 센터</title>
+    <style>
+        body { font-family: 'Malgun Gothic', sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        h1, h2 { text-align: center; color: #2c3e50; }
+        .header-link { display: block; text-align: center; margin-bottom: 30px; color: #007bff; text-decoration: none; font-weight: bold; }
+        .header-link:hover { text-decoration: underline; }
+        hr { border: 0; height: 1px; background: #ddd; margin: 40px 0; }
+        
+        /* 카메라 영역 */
+        .camera-section { text-align: center; margin-bottom: 20px; }
+        .camera-section img { border: 4px solid #343a40; border-radius: 10px; max-width: 100%; height: auto; }
+        .capture-btn { padding: 15px 40px; font-size: 22px; font-weight: bold; background-color: #007bff; color: white; border: none; border-radius: 8px; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .capture-btn:hover { background-color: #0056b3; transform: translateY(-2px); }
+
+        /* 폼 영역 (수동등록) */
+        .manual-form { background: #f8f9fa; padding: 25px; border-radius: 10px; border: 1px solid #e9ecef; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 8px; }
+        .form-group input[type="file"], .form-group input[type="text"] { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        .submit-btn { width: 100%; padding: 12px; background-color: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: bold; }
+        .submit-btn:hover { background-color: #218838; }
+
+        /* 테이블 영역 (삭제 관리) */
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; border: 1px solid #ddd; text-align: center; vertical-align: middle; }
+        th { background-color: #343a40; color: white; }
+        .delete-btn { padding: 8px 15px; background-color: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .delete-btn:hover { background-color: #c82333; }
+
+        /* 리셋 버튼 */
+        .reset-btn { padding: 12px 25px; font-size: 16px; font-weight: bold; background-color: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer; display: block; margin: 0 auto; }
+        .reset-btn:hover { background-color: #c82333; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>⚙️ 분실물 센터 관리자 시스템</h1>
+    <a href="/" class="header-link">👉 일반 사용자 메인 화면(갤러리)으로 돌아가기</a>
+
+    <h2>📹 실시간 AI 탐지 카메라</h2>
+    <p style="text-align: center; color: #555;">물건을 웹캠에 비추고 초록색 박스가 안정적으로 잡히면 아래 버튼을 누르세요.</p>
+    <div class="camera-section">
+        <img src="{{ url_for('video_feed') }}" alt="웹캠 화면">
+    </div>
+    <div style="text-align: center;">
+        <button class="capture-btn" onclick="captureItem()">📸 AI 판독 및 DB 등록</button>
+    </div>
+
+    <hr>
+
+    <h2>📝 수동 분실물 등록 (AI 미인식 대비)</h2>
+    <p style="text-align: center; color: #555;">AI 목록에 없거나 인식이 어려운 특수 분실물은 직접 사진을 첨부하고 이름을 입력하세요.</p>
+    <form class="manual-form" action="/manual_upload" method="POST" enctype="multipart/form-data">
+        <div class="form-group">
+            <label>1. 분실물 사진 선택</label>
+            <input type="file" name="file" accept="image/*" required>
+        </div>
+        <div class="form-group">
+            <label>2. 분실물 이름 직접 입력</label>
+            <input type="text" name="custom_name" placeholder="예: 검은색 가죽 장갑, 전공 서적 등" required>
+        </div>
+        <button type="submit" class="submit-btn">수동으로 등록하기 ✍️</button>
+    </form>
+
+    <hr>
+
+    <h2>📋 등록된 분실물 관리 (개별 삭제)</h2>
+    <p style="text-align: center; color: #555;">잘못 등록된 분실물을 확인하고 개별적으로 삭제할 수 있습니다.</p>
+    <table>
+        <thead>
+            <tr>
+                <th>사진</th>
+                <th>품목명 (AI 정확도)</th>
+                <th>등록일시</th>
+                <th>관리</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>
+                    <img src="{{ '/' + item.image_path }}" alt="사진" style="width: 70px; height: 70px; object-fit: cover; border-radius: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                </td>
+                <td style="font-weight: bold; font-size: 16px;">
+                    {{ item.item_name }} <br>
+                    <span style="font-weight: normal; color: #777; font-size: 14px;">({{ item.confidence }}%)</span>
+                </td>
+                <td style="color: #555;">{{ item.registered_at }}</td>
+                <td>
+                    <form action="/delete" method="POST" style="margin: 0;">
+                        <input type="hidden" name="filepath" value="{{ item.image_path }}">
+                        <button type="submit" class="delete-btn" onclick="return confirm('이 기록을 정말 삭제하시겠습니까?');">삭제 🗑️</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" style="padding: 30px; color: #888;">등록된 분실물이 없습니다.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <hr>
+
+    <h2>💣 모든 데이터 초기화</h2>
+    <p style="text-align: center; color: #dc3545; font-weight: bold;">주의: 클릭 시 DB 기록과 사진이 100% 모두 삭제됩니다.</p>
+    <form action="/reset" method="POST">
+        <button type="submit" class="reset-btn" onclick="return confirm('정말 모든 테스트 데이터를 싹 비우시겠습니까? 되돌릴 수 없습니다!');">
+            전체 데이터 리셋하기 🔄
+        </button>
+    </form>
+
+</div>
+
+<script>
+    function captureItem() {
+        fetch('/capture', { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === "success") {
+                    alert(data.message);
+                    location.reload(); // 성공 시 리스트 갱신을 위해 페이지 새로고침
+                } else {
+                    alert("⚠️ " + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert("서버와 통신 중 오류가 발생했습니다.");
+            });
+    }
+</script>
+
+</body>
+</html>

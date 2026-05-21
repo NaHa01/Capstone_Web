@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>스마트 분실물 센터</title>
+    <style>
+        body { font-family: 'Malgun Gothic', sans-serif; background-color: #f8f9fa; margin: 0; padding: 20px; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .search-container { text-align: center; margin-bottom: 40px; }
+        .search-input { padding: 12px; width: 300px; font-size: 16px; border: 2px solid #ddd; border-radius: 5px; outline: none; }
+        .search-btn { padding: 12px 20px; font-size: 16px; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; max-width: 1200px; margin: 0 auto; }
+        .card { background: white; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); overflow: hidden; text-align: center; }
+        .card img { width: 100%; height: 200px; object-fit: cover; }
+        .info { padding: 15px; text-align: left; }
+        .item-name { font-size: 22px; font-weight: bold; color: #333; margin-bottom: 8px; }
+        .time { font-size: 14px; color: #555; margin-bottom: 12px; font-weight: bold; }
+        .badge { background-color: #28a745; color: white; padding: 5px 10px; border-radius: 15px; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🔍 AI 스마트 분실물 찾기 서비스</h1>
+        <p>습득된 분실물 목록입니다. 실시간으로 업데이트됩니다.</p>
+    </div>
+
+    <div class="search-container">
+        <form action="/" method="GET">
+            <input type="text" name="q" class="search-input" value="{{ query }}" placeholder="분실물 이름 검색">
+            <button type="submit" class="search-btn">검색 🔍</button>
+        </form>
+    </div>
+
+    <div class="gallery">
+        {% for item in items %}
+        <div class="card">
+            <img src="{{ item.image_path }}" alt="분실물 사진">
+            <div class="info">
+                <div class="item-name">{{ item.item_name }}</div>
+                <div class="time">🕒 등록 일시: {{ item.registered_at }}</div>
+                <span class="badge">AI 확신도: {{ item.confidence }}%</span>
+                </div>
+        </div>
+        {% else %}
+        <p style="grid-column: 1 / -1; text-align: center; color: #888; font-size: 18px;">등록된 분실물이 없거나 검색 결과가 없습니다.</p>
+        {% endfor %}
+    </div>
+
+</body>
+</html>

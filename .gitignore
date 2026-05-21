@@ -1,0 +1,22 @@
+# 1. 파이썬 실행 찌꺼기 및 가상환경 (쓸데없는 용량 차지 방지)
+__pycache__/
+venv/
+.env
+
+# 2. 무거운 AI 모델 파일 무시 (깃허브 100MB 에러 방지)
+*.pt
+# (만약 내가 직접 학습시킨 가벼운 best.pt를 깃허브에 같이 올리고 싶다면 
+# 바로 아랫줄의 '#' 기호를 지워주세요!)
+!best.pt
+
+# 3. 데이터베이스 파일 
+*.db
+*.sqlite3
+lost_items.db
+
+# 4. 테스트로 업로드한 사진들 무시 (단, uploads 폴더 자체는 유지)
+static/uploads/*
+!static/uploads/.gitkeep
+
+# 5. Mac OS 시스템 파일 (맥북 사용자와 협업 시 찌꺼기 파일 방지)
+.DS_Store
